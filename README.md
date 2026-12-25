@@ -1,3 +1,7 @@
+**[🚀 在线体验「知行有据」](https://yuan1w.github.io/zhixing-assessment/)　｜　演示码 `demo`**
+
+打开网页，勾选使用说明，输入小写 `demo`，点击「进入网站」。无需安装。建议使用虚构信息，选「进入完整表单」即可[跟着样例填一次](#跟着样例填一次)。
+
 # 知行有据 · 创新与实践综测助手
 
 把一学年的活动、工时、竞赛和证明图片整理成一份 Word 申报材料。填写时可查看每项得分，导出前能逐项核对基础分、加分和待认定项目。
@@ -75,7 +79,7 @@ npm run build
 npm run preview
 ```
 
-预览结束后按 Ctrl+C。部署时将 `dist-static/` 内的文件放到网站根目录，确保 `/data/` 可访问。部署到子路径时需同步调整资源路径和竞赛目录请求。
+预览结束后按 Ctrl+C。构建产物使用相对路径，部署时完整保留 `dist-static/` 内的目录结构。本站由 GitHub Pages 从 `gh-pages` 分支根目录发布，修改 `main` 后需重新构建并更新发布分支。
 
 已安装 Microsoft Edge 时，可运行以下命令复现上面的样例。测试会检查三种屏幕布局的总分，并在桌面测试中生成 `test-results/summary.png` 和 `test-results/example.docx`。
 
