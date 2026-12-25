@@ -11,7 +11,6 @@ export type BaseState = { activities: number; volunteer: number; dorm1: number; 
 type BaseProofs = Record<"activity"|"labor"|"dorm"|"second", Proof[]>;
 type BaseRemarks = Record<keyof BaseProofs, string>;
 
-const ACCESS_CODE = "demo";
 export const emptyBase: BaseState = { activities: 0, volunteer: 0, dorm1: 0, dorm2: 0, appliance: 0, criticism: 0, secondHours: 0, grade: "大二", winter: false, summer: false, practiceCount: 0, total200: false, activityFilled:false, laborFilled:false, dormFilled:false, secondFilled:false };
 const emptyBaseProofs = (): BaseProofs => ({ activity: [], labor: [], dorm: [], second: [] });
 const emptyBaseRemarks = (): BaseRemarks => ({ activity: "", labor: "", dorm: "", second: "" });
@@ -123,8 +122,6 @@ function loadTextDraft<T extends object>(key:string,fallback:T):T{if(typeof wind
 
 export default function Home() {
   const [access, setAccess] = useState(false);
-  const [code, setCode] = useState("");
-  const [error, setError] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [page, setPage] = useState<PageId>("prep");
   const [className, setClassName] = useState(""); const [name, setName] = useState(""); const [studentId, setStudentId] = useState("");
@@ -164,7 +161,7 @@ export default function Home() {
   const startFresh=()=>{clearAllData();setEntryChoiceDone(true);};
   const chooseStart=(guided:boolean)=>{localStorage.setItem("assessment-start-choice","done");setStartChoiceDone(true);setEntryChoiceDone(true);setPage("prep");if(guided)setGuideOpen(true);};
 
-  if (!access) return <main className="login"><div className="login-card"><div className="cover-brand"><span className="cover-monogram">知</span><span>每一份成长，都值得记录 <small>学生自助辅助工具 · 测试版</small></span></div><div className="brand-hero"><div className="brand-copy"><p className="eyebrow">记录 · 整理 · 申报</p><h1>知行有据</h1><p className="brand-subtitle">创新实践成果管理与智能申报平台</p><p className="cover-lead">让每一份经历有据可循，<br/>让每一次申报清晰有序。</p></div><GrowthArtwork/></div><p className="muted">输入演示码 demo 即可开始。在线体验请使用虚构信息，记录保存在当前浏览器。</p><section className="voluntary-note" aria-labelledby="voluntary-title"><h2 id="voluntary-title">使用前请阅读：自愿使用说明</h2><p>本工具目前为测试版，仅用于协助整理材料、估算分数和导出申报文件，不会直接向学院提交，也不代表学院认定结果。规则可能更新，自动计算也可能存在遗漏或误差，请务必自行对照综测细则核验，最终以学院审核结果为准。因填报错误、规则变化或系统计算差异产生的后果，由使用者自行承担。</p></section><form onSubmit={e => { e.preventDefault(); if (!agreed) { setError("请先阅读并勾选自愿使用说明"); return; } if (code.trim() === ACCESS_CODE) { setAccess(true); setError(""); } else setError("访问码不正确"); }}><label className="consent-check"><input type="checkbox" checked={agreed} onChange={e=>{setAgreed(e.target.checked);setError("")}}/><span>我已阅读并理解以上说明，自愿使用本辅助工具</span></label><label htmlFor="access-code">演示访问码</label><input id="access-code" type="password" value={code} onChange={e => setCode(e.target.value)} placeholder="请输入访问码" autoFocus /><button className="primary" type="submit" disabled={!agreed}>进入网站</button>{error && <p className="error">{error}</p>}</form><Maintainer/></div></main>;
+  if (!access) return <main className="login"><div className="login-card"><div className="cover-brand"><span className="cover-monogram">知</span><span>每一份成长，都值得记录 <small>学生自助辅助工具 · 测试版</small></span></div><div className="brand-hero"><div className="brand-copy"><p className="eyebrow">记录 · 整理 · 申报</p><h1>知行有据</h1><p className="brand-subtitle">创新实践成果管理与智能申报平台</p><p className="cover-lead">让每一份经历有据可循，<br/>让每一次申报清晰有序。</p></div><GrowthArtwork/></div><p className="muted">在线体验请使用虚构信息，记录保存在当前浏览器。</p><section className="voluntary-note" aria-labelledby="voluntary-title"><h2 id="voluntary-title">使用前请阅读：自愿使用说明</h2><p>本工具目前为测试版，仅用于协助整理材料、估算分数和导出申报文件，不会直接向学院提交，也不代表学院认定结果。规则可能更新，自动计算也可能存在遗漏或误差，请务必自行对照综测细则核验，最终以学院审核结果为准。因填报错误、规则变化或系统计算差异产生的后果，由使用者自行承担。</p></section><form onSubmit={e => { e.preventDefault(); if (agreed) setAccess(true); }}><label className="consent-check"><input type="checkbox" checked={agreed} onChange={e=>setAgreed(e.target.checked)}/><span>我已阅读并理解以上说明，自愿使用本辅助工具</span></label><button className="primary" type="submit" disabled={!agreed}>进入网站</button></form><Maintainer/></div></main>;
 
   if(!hydrated)return <main className="login"><div className="login-card resume-loading"><div className="lock">⏳</div><h1>正在读取本机记录</h1><p className="muted">证明图片较多时可能需要几秒钟。</p></div></main>;
   if(hasExistingRecord&&!entryChoiceDone)return <ResumeChoice className={className} name={name} studentId={studentId} total={total} completed={completed.length} entryCount={entries.length} lastSaved={lastSaved} onContinue={continueExisting} onSummary={()=>{setPage("summary");setEntryChoiceDone(true)}} onFresh={startFresh}/>;

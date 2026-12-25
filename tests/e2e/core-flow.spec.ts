@@ -12,7 +12,6 @@ async function navigateToSection(page: Page, name: RegExp) {
 async function enterSite(page: Page) {
   await page.goto("/");
   await page.getByLabel(/我已阅读并理解以上说明/).check();
-  await page.getByPlaceholder("请输入访问码").fill("demo");
   await page.getByRole("button", { name: "进入网站" }).click();
 }
 
@@ -40,16 +39,12 @@ test("改版页面不横向溢出，手机目录选择后收起", async ({ page 
   await noOverflow();
 });
 
-test("访问码、新用户入口和两种填写方式可用", async ({ page }) => {
+test("自愿使用说明、新用户入口和两种填写方式可用", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("本工具目前为测试版")).toBeVisible();
   await expect(page.getByRole("button", { name: "进入网站" })).toBeDisabled();
   await acceptTerms(page);
-  await page.getByPlaceholder("请输入访问码").fill("0000");
-  await page.getByRole("button", { name: "进入网站" }).click();
-  await expect(page.getByText("访问码不正确")).toBeVisible();
-
-  await page.getByPlaceholder("请输入访问码").fill("demo");
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
   await page.getByRole("button", { name: "进入网站" }).click();
   await expect(page.getByRole("heading", { name: "选择适合你的填写方式" })).toBeVisible();
   await expect(page.getByRole("button", { name: /开始引导填写/ })).toBeVisible();
@@ -60,7 +55,6 @@ test("引导中选择有项目后，第一问可以返回类别判断", async ({
   await page.goto("/");
   await page.evaluate(() => localStorage.setItem("assessment-guide-stage", "competition"));
   await acceptTerms(page);
-  await page.getByPlaceholder("请输入访问码").fill("demo");
   await page.getByRole("button", { name: "进入网站" }).click();
   await page.getByRole("button", { name: /开始引导填写/ }).click();
 
@@ -82,7 +76,6 @@ test("完整表单填写后刷新可恢复记录", async ({ page }) => {
 
   await page.reload();
   await acceptTerms(page);
-  await page.getByPlaceholder("请输入访问码").fill("demo");
   await page.getByRole("button", { name: "进入网站" }).click();
   await expect(page.getByRole("heading", { name: "要接着上次填写吗？" })).toBeVisible();
   await expect(page.getByText("自动化测试班 · 测试同学 · 20260001")).toBeVisible();
@@ -156,7 +149,6 @@ test("全部加分类从第一问都能返回是否有该项目", async ({ page 
     }, stage);
     await page.reload();
     await acceptTerms(page);
-    await page.getByPlaceholder("请输入访问码").fill("demo");
     await page.getByRole("button", { name: "进入网站" }).click();
     await page.getByRole("button", { name: /开始引导填写/ }).click();
     const categoryHeading = page.getByRole("heading", { name: /你有.+相关经历吗？/ });
@@ -220,7 +212,6 @@ test("损坏的本地文字记录不会阻塞进入网站", async ({ page }) => 
   await page.evaluate(() => localStorage.setItem("assessment-v1", "{损坏内容"));
   await page.reload();
   await acceptTerms(page);
-  await page.getByPlaceholder("请输入访问码").fill("demo");
   await page.getByRole("button", { name: "进入网站" }).click();
   await expect(page.getByRole("heading", { name: "选择适合你的填写方式" })).toBeVisible();
 });
@@ -411,7 +402,6 @@ test("多个项目各5张大图仍可生成Word", async ({ page }, testInfo) => 
   });
   await page.reload();
   await acceptTerms(page);
-  await page.getByPlaceholder("请输入访问码").fill("demo");
   await page.getByRole("button", { name: "进入网站" }).click();
   await page.getByRole("button", { name: /查看已有汇总/ }).click();
   const startedAt = Date.now();
@@ -448,7 +438,6 @@ test("文字和图片在刷新及关闭重开后恢复，新的浏览器环境�
 
   await page.reload();
   await acceptTerms(page);
-  await page.getByPlaceholder("请输入访问码").fill("demo");
   await page.getByRole("button", { name: "进入网站" }).click();
   await page.getByRole("button", { name: /继续已有填写/ }).click();
   await navigateToSection(page, /基础分/);
@@ -460,7 +449,6 @@ test("文字和图片在刷新及关闭重开后恢复，新的浏览器环境�
   const reopened = await context.newPage();
   await reopened.goto("/");
   await acceptTerms(reopened);
-  await reopened.getByPlaceholder("请输入访问码").fill("demo");
   await reopened.getByRole("button", { name: "进入网站" }).click();
   await expect(reopened.getByText("恢复测试班 · 恢复测试同学 · 20269997")).toBeVisible();
 
@@ -468,7 +456,6 @@ test("文字和图片在刷新及关闭重开后恢复，新的浏览器环境�
   const isolated = await isolatedContext.newPage();
   await isolated.goto("http://127.0.0.1:4173/");
   await acceptTerms(isolated);
-  await isolated.getByPlaceholder("请输入访问码").fill("demo");
   await isolated.getByRole("button", { name: "进入网站" }).click();
   await expect(isolated.getByRole("heading", { name: "选择适合你的填写方式" })).toBeVisible();
   await expect(isolated.getByText("恢复测试班 · 恢复测试同学 · 20269997")).toHaveCount(0);
